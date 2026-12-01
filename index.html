@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISIFO — Luminoise</title>
+<link rel="stylesheet" href="styles/sisifo/tokens.css">
+<link rel="stylesheet" href="styles/sisifo/fonts.css">
+<link rel="stylesheet" href="styles/sisifo/base.css">
+<link rel="stylesheet" href="styles/sisifo/components.css">
+<link rel="stylesheet" href="styles/sisifo/utilities.css">
+<style>
+  :root {
+    --bg: var(--sisifo-bg);
+    --panel: rgba(255, 255, 255, 0.04);
+    --panel2: rgba(255, 255, 255, 0.07);
+    --ink: var(--sisifo-fg);
+    --muted: rgba(245, 245, 245, 0.55);
+    --line: var(--sisifo-border);
+    --accent: var(--sisifo-accent);
+    --mono: var(--font-mono);
+    --sans: var(--font-display);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--sisifo-bg);
+    color: var(--sisifo-fg);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    font-weight: 300;
+    letter-spacing: var(--tracking-tight);
+    display: grid;
+    grid-template-columns: 300px 1fr 260px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "head head head" "side main right";
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  header {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    background: rgba(0, 0, 0, 0.15);
+    border-bottom: 1px solid var(--sisifo-border);
+  }
+  header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sisifo-fg);
+  }
+  header .meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wider);
+    color: rgba(245, 245, 245, 0.5);
+    text-transform: uppercase;
+  }
+  header .spacer { flex: 1; }
+
+  #stats {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    color: rgba(245, 245, 245, 0.55);
+    text-transform: uppercase;
+  }
+  #stats b {
+    color: var(--sisifo-accent);
+    font-weight: 400;
+  }
+
+  aside {
+    grid-area: side;
+    background: rgba(0, 0, 20, 0.2);
+    border-right: 1px solid var(--sisifo-border);
+    padding: 16px 14px;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  #right {
+    grid-area: right;
+    border-right: 0;
+    border-left: 1px solid var(--sisifo-border);
+  }
+
+  main {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--sisifo-bg);
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    min-height: 0;
+    background:
+      radial-gradient(120% 90% at 50% 42%, transparent 50%, rgba(0, 0, 20, 0.45) 100%),
+      var(--sisifo-bg);
+    position: relative;
+  }
+
+  #view {
+    max-width: 100%;
+    max-height: 100%;
+    background: #000;
+    image-rendering: pixelated;
+    box-shadow:
+      0 0 0 1px rgba(245, 245, 245, 0.2),
+      0 16px 48px rgba(0, 0, 20, 0.45);
+    border: 4px solid var(--sisifo-bg);
+    border-radius: 2px;
+  }
+
+  #view:-webkit-full-screen,
+  #view:fullscreen {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    box-shadow: none;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.18);
+    border-top: 1px solid var(--sisifo-border);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    color: rgba(245, 245, 245, 0.55);
+    text-transform: uppercase;
+  }
+  .toolbar .spacer { flex: 1; }
+
+  button,
+  label.btn {
+    font-family: var(--font-mono);
+    font-size: var(--text-base);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--sisifo-fg);
+    border: 1px solid var(--sisifo-border);
+    border-radius: var(--radius-md);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  }
+  button:hover,
+  label.btn:hover {
+    background: rgba(245, 245, 245, 0.05);
+    border-color: rgba(245, 245, 245, 0.3);
+    color: var(--sisifo-fg);
+  }
+  button.primary,
+  #btnPlay {
+    background: var(--sisifo-fg);
+    color: var(--sisifo-bg);
+    border: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 20, 0.3);
+    font-weight: 700;
+  }
+  button.primary:hover,
+  #btnPlay:hover {
+    background: var(--sisifo-paper);
+    color: var(--sisifo-bg);
+  }
+  button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  input[type="file"] { display: none; }
+
+  fieldset {
+    border: 1px solid var(--sisifo-border);
+    border-radius: var(--radius-md);
+    margin: 0 0 14px;
+    padding: 12px 10px 8px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  legend {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--sisifo-accent);
+    padding: 0 8px;
+    opacity: 0.85;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: var(--text-base);
+  }
+  .row label {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    color: rgba(245, 245, 245, 0.6);
+    text-transform: uppercase;
+  }
+  .row output {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-mono);
+    color: var(--sisifo-accent);
+    min-width: 36px;
+    text-align: right;
+  }
+  .row input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--sisifo-accent);
+    height: 4px;
+    cursor: pointer;
+  }
+  .row input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid rgba(245, 245, 245, 0.5);
+    border-radius: 50%;
+    cursor: pointer;
+    justify-self: end;
+    background: transparent;
+  }
+  .row input[type="checkbox"]:checked {
+    background: var(--sisifo-accent);
+    border-color: var(--sisifo-accent);
+  }
+
+  .drop {
+    display: block;
+    border: 1px dashed rgba(245, 245, 245, 0.25);
+    border-radius: var(--radius-md);
+    padding: 16px 10px;
+    text-align: center;
+    color: rgba(245, 245, 245, 0.55);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+  }
+  .drop.over {
+    border-color: var(--sisifo-accent);
+    color: var(--sisifo-accent);
+  }
+  .drop span {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--text-xs);
+    opacity: 0.7;
+  }
+
+  #palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  #palette span {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    border: 1px solid rgba(245, 245, 245, 0.25);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  #palette .sw input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    opacity: 1;
+  }
+  #palette .sw input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  #palette .sw input[type="color"]::-webkit-color-swatch { border: 0; border-radius: var(--radius-sm); }
+  #palette input[type="color"] {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--sisifo-border);
+    background: none;
+    cursor: pointer;
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-bottom: 12px;
+  }
+  .modes button {
+    border-radius: 0;
+    border-right-width: 0;
+    padding: 7px 10px;
+    font-size: var(--text-sm);
+    opacity: 0.7;
+  }
+  .modes button:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    border-left-width: 1px;
+  }
+  .modes button:last-child {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border-right-width: 1px;
+  }
+  .modes button.active {
+    background: var(--sisifo-accent);
+    color: var(--sisifo-bg);
+    border-color: var(--sisifo-accent);
+    opacity: 1;
+    font-weight: 700;
+  }
+  .modes button.active + button {
+    border-left-color: var(--sisifo-accent);
+  }
+
+  .hint {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-mono);
+    color: rgba(245, 245, 245, 0.4);
+    line-height: 1.5;
+    margin: 8px 0 0;
+    text-transform: uppercase;
+  }
+
+  .panel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .panel-actions button {
+    width: 100%;
+    text-align: center;
+  }
+
+  @media (max-width: 800px) {
+    body {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas: "head" "side" "main" "right";
+      overflow: auto;
+      height: auto;
+    }
+    aside, #right {
+      max-height: 42vh;
+      border-right: 0;
+      border-left: 0;
+      border-bottom: 1px solid var(--sisifo-border);
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sisifo-logo" aria-hidden="true">
+    <span class="sisifo-logo-icon"></span>
+  </div>
+  <h1>Luminoise</h1>
+  <span class="meta">fuente → haces → propagación</span>
+  <span class="spacer"></span>
+  <span id="stats">—</span>
+</header>
+
+<aside id="panel">
+  <fieldset>
+    <legend>Fuente</legend>
+    <label class="drop" id="drop" for="file">
+      Soltar / elegir imagen
+      <span>o probar la fuente de ejemplo · ← → cambian de imagen</span>
+    </label>
+    <input type="file" id="file" accept="image/*">
+    <div class="panel-actions">
+      <button type="button" id="btnDemo">Ejemplo: photon</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Espectro</legend>
+    <div class="row">
+      <label for="p_gridW">grid_w</label>
+      <output id="o_gridW">64</output>
+      <input type="range" id="p_gridW" min="16" max="160" step="1" value="64">
+    </div>
+    <div class="row">
+      <label for="p_k">k_colors</label>
+      <output id="o_k">12</output>
+      <input type="range" id="p_k" min="2" max="32" step="1" value="12">
+    </div>
+    <div class="row">
+      <label for="p_sat">sat boost</label>
+      <output id="o_sat">1.10</output>
+      <input type="range" id="p_sat" min="1" max="1.35" step="0.01" value="1.10">
+    </div>
+    <div id="palette"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Haces</legend>
+    <div class="modes" id="modes">
+      <button type="button" data-mode="continuous">continuous</button>
+      <button type="button" data-mode="glass" class="active">glass</button>
+      <button type="button" data-mode="diffraction">diffraction</button>
+      <button type="button" data-mode="grain">grain</button>
+    </div>
+    <div class="row">
+      <label for="p_density">density</label>
+      <output id="o_density">0.25</output>
+      <input type="range" id="p_density" min="0" max="0.5" step="0.01" value="0.25">
+    </div>
+    <div class="row">
+      <label for="p_dispersion">dispersion</label>
+      <output id="o_dispersion">0.15</output>
+      <input type="range" id="p_dispersion" min="0" max="1" step="0.01" value="0.15">
+    </div>
+    <div class="row">
+      <label for="p_minArea">min_area</label>
+      <output id="o_minArea">2</output>
+      <input type="range" id="p_minArea" min="1" max="20" step="1" value="2">
+    </div>
+  </fieldset>
+
+  <p class="hint">
+    Pipeline: fuente → espectro → haces → propagación óptica
+    (enfoque + repulsión + resorte) → quantize a step (estroboscopia).
+  </p>
+</aside>
+
+<aside id="right">
+  <fieldset>
+    <legend>Capas</legend>
+    <div class="row">
+      <label for="p_halos">halos</label>
+      <input type="checkbox" id="p_halos" checked>
+    </div>
+    <div class="row">
+      <label for="p_halosPct">halos %</label>
+      <output id="o_halosPct">100</output>
+      <input type="range" id="p_halosPct" min="0" max="100" step="5" value="100">
+    </div>
+    <div class="row">
+      <label for="p_streaks">streaks</label>
+      <input type="checkbox" id="p_streaks" checked>
+    </div>
+    <div class="row">
+      <label for="p_maxStreaks">max streaks</label>
+      <output id="o_maxStreaks">40</output>
+      <input type="range" id="p_maxStreaks" min="0" max="200" step="5" value="40">
+    </div>
+    <div class="row">
+      <label for="p_shadows">shadows</label>
+      <input type="checkbox" id="p_shadows" checked>
+    </div>
+    <div class="row">
+      <label for="p_shadowChains">shadow chains</label>
+      <output id="o_shadowChains">1</output>
+      <input type="range" id="p_shadowChains" min="0" max="10" step="1" value="1">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Propagación</legend>
+    <div class="row">
+      <label for="p_focus">focus</label>
+      <output id="o_focus">0.40</output>
+      <input type="range" id="p_focus" min="0" max="1" step="0.01" value="0.40">
+    </div>
+    <div class="row">
+      <label for="p_step">step px</label>
+      <output id="o_step">4</output>
+      <input type="range" id="p_step" min="3" max="16" step="1" value="4">
+    </div>
+    <div class="row">
+      <label for="p_fps">fps</label>
+      <output id="o_fps">10</output>
+      <input type="range" id="p_fps" min="4" max="24" step="1" value="10">
+    </div>
+    <div class="row">
+      <label for="p_seed">seed</label>
+      <output id="o_seed">1</output>
+      <input type="range" id="p_seed" min="1" max="99" step="1" value="1">
+    </div>
+    <div class="row">
+      <label for="p_vol">volume</label>
+      <output id="o_vol">0.18</output>
+      <input type="range" id="p_vol" min="0" max="1" step="0.01" value="0.18">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Modo inverso</legend>
+    <div class="row">
+      <label for="p_inverse">audio → movimiento</label>
+      <input type="checkbox" id="p_inverse">
+    </div>
+    <div class="row">
+      <label for="p_drive">drive</label>
+      <output id="o_drive">0.60</output>
+      <input type="range" id="p_drive" min="0" max="1" step="0.05" value="0.6">
+    </div>
+    <div class="row">
+      <label for="p_trackLoop">loop</label>
+      <input type="checkbox" id="p_trackLoop" checked>
+    </div>
+    <div class="panel-actions">
+      <button type="button" id="btnTrack">Elegir pista…</button>
+      <input type="file" id="p_track" accept="audio/*">
+    </div>
+    <p class="hint" id="trackName">sin pista</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Audio original</legend>
+    <div class="modes" id="audioModes">
+      <button type="button" data-engine="arcade" class="active">arcade</button>
+      <button type="button" data-engine="neutro">neutro</button>
+      <button type="button" data-engine="experimental">experimental</button>
+    </div>
+    <p class="hint">variante del sintetizador · tecla E para ciclar</p>
+  </fieldset>
+</aside>
+
+<main>
+  <div class="stage" id="stage">
+    <canvas id="view" class="sisifo-frame-inner" width="960" height="720"></canvas>
+  </div>
+  <div class="toolbar">
+    <button type="button" class="primary" id="btnPlay">▶ Play</button>
+    <button type="button" id="btnStep">Step</button>
+    <button type="button" id="btnReset">Reset</button>
+    <button type="button" id="btnAuto">Auto off</button>
+    <button type="button" id="btnMute">Audio on</button>
+    <button type="button" id="btnFull">Full</button>
+    <button type="button" id="btnPop">Out</button>
+    <span class="spacer"></span>
+    <button type="button" id="btnRec">● Rec</button>
+  </div>
+</main>
+
+<script type="module" src="src/app.js?v=20261124ac"></script>
+</body>
+</html>
