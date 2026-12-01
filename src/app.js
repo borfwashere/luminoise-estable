@@ -33,12 +33,36 @@ import {
 } from "./audio.js?v=20261124z";
 
 const SOURCE_DIR = "assets/fuente/";
+const SOURCE_API =
+  "https://api.github.com/repos/borfwashere/luminoise-estable/contents/assets/fuente";
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif|avif|bmp)$/i;
 let sourceImages = [];
 let sourceIndex = 0;
 let sourceLoading = false;
 
 async function discoverSourceImages() {
+  if (sourceImages.length) return sourceImages;
+
+  // GitHub Pages no sirve listados de directorio: la API publica del repo es la
+  // unica forma de descubrir cualquier imagen nueva sin mantener una lista a mano.
+  try {
+    const res = await fetch(SOURCE_API, { cache: "no-store" });
+    if (res.ok) {
+      const items = await res.json();
+      const found = items
+        .filter((item) => item.type === "file" && IMAGE_EXT.test(item.name))
+        .map((item) => ({ url: SOURCE_DIR + item.name, name: item.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      if (found.length) {
+        sourceImages = found.map((x) => x.url);
+        return sourceImages;
+      }
+    }
+  } catch (err) {
+    console.error(err);
+  }
+
+  // Servidor local: python -m http.server si genera el listado HTML.
   try {
     const res = await fetch(SOURCE_DIR, { cache: "no-store" });
     if (!res.ok) throw new Error(String(res.status));
@@ -59,7 +83,8 @@ async function discoverSourceImages() {
   } catch (err) {
     console.error(err);
   }
-  if (!sourceImages.length) sourceImages = [SOURCE_DIR + "photon.png"];
+
+  if (!sourceImages.length) sourceImages = [SOURCE_DIR + "p.jpg"];
   return sourceImages;
 }
 
